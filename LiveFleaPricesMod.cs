@@ -47,7 +47,7 @@ public class LiveFleaPricesMod(
         }
         catch (Exception ex)
         {
-            logger.Error("Error loading Live Flea Prices config data. Disabling LiveFleaPrices", ex);
+            logger.Error("加载实时跳蚤市场价格配置数据时出错,禁用实时跳蚤价格.", ex);
             return;
         }
 
@@ -98,8 +98,8 @@ public class LiveFleaPricesMod(
         // Fetch the latest prices.json if we're triggered with fetch enabled, or the prices file doesn't exist
         if (fetchPrices || !fileUtil.FileExists(pricesPath))
         {
-            logger.Info($"[LiveFleaPrices] Fetching Flea Prices for gamemode {gameMode}...");
-            var response = await GetWithRetries($"https://raw.githubusercontent.com/DrakiaXYZ/SPT-LiveFleaPriceDB/main/prices-{gameMode}.json", 5);
+            logger.Info($"[实时跳蚤价格] 正在为游戏模式 {gameMode} 获取跳蚤市场价格….");
+            var response = await GetWithRetries($"https://gitee.com/skwn123456/spt-live-flea-price-db/raw/main/prices-{gameMode}.json", 5);
             if (response != null)
             {
                 newPrices = jsonUtil.Deserialize<Dictionary<string, int>>(response);
@@ -123,17 +123,17 @@ public class LiveFleaPricesMod(
             // If we failed to retrieve or parse the prices, fall back to the on-disk prices file
             if (newPrices == null)
             {
-                logger.Error("[LiveFleaPrices] Error fetching or parsing flea prices");
-                logger.Error("[LiveFleaPrices] This is unlikely due to the mod, and more likely due to a system configuration issue");
+                logger.Error("[实时跳蚤价格] 获取或解析跳蚤市场价格时出错");
+                logger.Error("[实时跳蚤价格] 这不太可能是由于模组本身的问题,更可能是由于系统配置问题.");
 
                 if (fileUtil.FileExists(pricesPath))
                 {
-                    logger.Success("[LiveFleaPrices] Falling back to existing prices file");
+                    logger.Success("[实时跳蚤价格] 正在回退到现有的价格文件");
                     newPrices = modHelper.GetJsonDataFromFile<Dictionary<string, int>>(configFolderPath, "prices.json");
                 }
                 else
                 {
-                    logger.Error("[LiveFleaPrices] Unable to fetch prices, and no local prices file. Skipping LiveFleaPrices");
+                    logger.Error("[实时跳蚤价格] 无法获取价格,并且没有本地价格文件.跳过实时跳蚤价格功能.");
                     return false;
                 }
             }
@@ -161,7 +161,7 @@ public class LiveFleaPricesMod(
             {
                 if (config.debug)
                 {
-                    logger.Debug($"[LiveFleaPrices] Item {itemId} was skipped due to it being blacklisted.");
+                    logger.Debug($"[实时跳蚤价格] 物品 {itemId} 已跳过,因为它已被列入黑名单.");
                 }
                 continue;
             }
@@ -181,7 +181,7 @@ public class LiveFleaPricesMod(
             {
                 if (config.debug)
                 {
-                    logger.Debug($"[LiveFleaPrices] Setting {itemId} to {maxPrice} instead of {itemPrice} due to over inflation");
+                    logger.Debug($"[实时跳蚤价格] 由于价格过度膨胀,将物品 {itemId} 的价格设置为 {maxPrice} 而非 {itemPrice}.");
                 }
                 priceTable[itemId] = maxPrice;
             }
@@ -196,7 +196,7 @@ public class LiveFleaPricesMod(
                     var newPrice = Math.Floor(traderPrice * 1.1);
                     if (config.debug)
                     {
-                        logger.Debug($"[LiveFleaPrices] Setting {itemId} to {newPrice} instead of {itemPrice} due to trader price");
+                        logger.Debug($"[实时跳蚤价格] 由于商人价格限制,将物品 {itemId} 的价格设置为 {newPrice} 而非 {itemPrice}");
                     }
                     priceTable[itemId] = newPrice;
                 }
@@ -241,7 +241,7 @@ public class LiveFleaPricesMod(
                 }
                 catch (Exception e)
                 {
-                    logger.Error($"[LiveFleaPrices] Error downloading JSON, attempt {i+1}/{retries+1}: {e.Message}");
+                    logger.Error($"[实时跳蚤价格] 下载 JSON 时出错，尝试次数 {i + 1}/{retries + 1}：{e.Message}");
                 }
             }
         }
