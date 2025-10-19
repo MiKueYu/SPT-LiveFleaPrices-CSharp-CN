@@ -10,7 +10,6 @@ using SPTarkov.Server.Core.Servers;
 using SPTarkov.Server.Core.Services;
 using SPTarkov.Server.Core.Utils;
 using SPTarkov.Server.Core.Utils.Cloners;
-using System.Diagnostics;
 using System.Reflection;
 
 namespace DrakiaXYZ.LiveFleaPrices;
@@ -50,6 +49,9 @@ public class LiveFleaPricesMod(
             logger.Error("加载实时跳蚤市场价格配置数据时出错,禁用实时跳蚤价格.", ex);
             return;
         }
+
+        // Disable SPT's built in flea price calculations
+        ragfairConfig.Dynamic.GenerateBaseFleaPrices.UseHandbookPrice = false;
 
         // Store a clone of the original prices table, so we can make sure things don't go too crazy
         var priceTable = database.GetTables().Templates.Prices;
@@ -92,10 +94,10 @@ public class LiveFleaPricesMod(
         var itemTable = database.GetTables().Templates.Items;
         var gameMode = config.pvePrices ? "pve" : "regular";
 
-        var pricesPath = Path.Join(configFolderPath, "prices.json");
+        var pricesPath = Path.Join(configFolderPath, "prices-{gameMode}.json");
         Dictionary<string, int>? newPrices = null;
 
-        // Fetch the latest prices.json if we're triggered with fetch enabled, or the prices file doesn't exist
+        // Fetch the latest prices-{gameMode}.json if we're triggered with fetch enabled, or the prices file doesn't exist
         if (fetchPrices || !fileUtil.FileExists(pricesPath))
         {
             logger.Info($"[实时跳蚤价格] 正在为游戏模式 {gameMode} 获取跳蚤市场价格….");
@@ -129,7 +131,7 @@ public class LiveFleaPricesMod(
                 if (fileUtil.FileExists(pricesPath))
                 {
                     logger.Success("[实时跳蚤价格] 正在回退到现有的价格文件");
-                    newPrices = modHelper.GetJsonDataFromFile<Dictionary<string, int>>(configFolderPath, "prices.json");
+                    newPrices = modHelper.GetJsonDataFromFile<Dictionary<string, int>>(configFolderPath, "prices-{gameMode}.json");
                 }
                 else
                 {
@@ -141,7 +143,7 @@ public class LiveFleaPricesMod(
         else
         {
             // Otherwise, read the file from disk
-            newPrices = modHelper.GetJsonDataFromFile<Dictionary<string, int>>(configFolderPath, "prices.json");
+            newPrices = modHelper.GetJsonDataFromFile<Dictionary<string, int>>(configFolderPath, "prices-{gameMode}.json");
         }
 
         // Loop through the new prices file, updating all prices present
